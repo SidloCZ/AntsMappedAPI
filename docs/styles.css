@@ -264,6 +264,18 @@ body {
   pointer-events: none;
 }
 
+.hero-video {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto 2.5rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: #121316;
+  box-shadow: var(--shadow-glow);
+}
+
 .hero-title {
   font-size: 2.75rem;
   font-weight: 800;
