@@ -131,7 +131,9 @@ Pro zpřístupnění dat ostatním vývojářům botů a myrmekologům jsou při
 
 Při jakémkoliv veřejném výstupu, v Discord embedech i v repozitáři je nutné uvádět řádnou citaci primárních autorů:
 
-1. **Kass, J. M., Guénard, B., Dudley, K. L., Jenkins, C. N., Azuma, F., Fisher, B. L., Parr, C. L., Phang, D. E., Schultheiss, P., Shattuck, S. O., Suhr, E. L., & Economo, E. P. (2022).** *The global distribution of known and undiscovered ant biodiversity.* Science Advances, 8(31), eabp9908.
-2. **Wong, M. K. L., Economo, E. P., & Guénard, B. (2023).** *The global spread and drivers of alien ant species.*
-3. **Guénard, B., Weiser, M. D., Gomez, K., Narula, N., & Economo, E. P. (2017).** *The Global Ant Biodiversity Informatics (GABI) database.* Myrmecological News, 24, 83–89.
-4. **Equal Earth Projection:** Šavrič, B., Patterson, T., & Jenny, B. (2018). *The Equal Earth map projection.* International Journal of Geographical Information Science.
+1. **Kass, J. M., Guénard, B., Dudley, K. L., Jenkins, C. N., Azuma, F., Fisher, B. L., Parr, C. L., Gibb, H., Longino, J. T., Ward, P. S., Chao, A., Lubertazzi, D., Weiser, M., Jetz, W., Guralnick, R., Blatrix, R., Des Lauriers, J., Donoso, D. A., Georgiadis, C., … Economo, E. P. (2022).** *The global distribution of known and undiscovered ant biodiversity.* Science Advances, 8(31), eabp9908. https://doi.org/10.1126/sciadv.abp9908
+2. **Wong, M. K. L., Economo, E. P., & Guénard, B. (2023).** *The global spread and invasion capacities of alien ants.* Current Biology, 33(3), 566–571.e3. https://doi.org/10.1016/j.cub.2022.12.020
+3. **Guénard, B., Weiser, M. D., Gómez, K., Narula, N., & Economo, E. P. (2017).** *The Global Ant Biodiversity Informatics (GABI) database: Synthesizing data on the geographic distribution of ant species (Hymenoptera: Formicidae).* Myrmecological News, 24, 83–89. https://doi.org/10.25849/myrmecol.news_024:083
+4. **Equal Earth Projection:** Šavrič, B., Patterson, T., & Jenny, B. (2018). *The Equal Earth map projection.* International Journal of Geographical Information Science, 33(3), 454–465. https://doi.org/10.1080/13658816.2018.1504949
+
+**Podmínky použití dat:** Zdrojový kód je pod licencí MIT, data však ne. Data Kass et&nbsp;al. (2022) jsou na Dryadu (doi:10.5061/dryad.wstqjq2pp) pod CC0 1.0. Data Wong et&nbsp;al. (2023) na Figshare (doi:10.6084/m9.figshare.21666191) licenci neuvádějí a&nbsp;přebíráme je s&nbsp;uvedením autorů. Polygony regionů z&nbsp;GABI Data Release 1.0 licenci neuvádějí, vydání žádá citaci Guénard et&nbsp;al. (2017).

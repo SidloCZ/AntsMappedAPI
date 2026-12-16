@@ -149,7 +149,7 @@ async def antmap(interaction: discord.Interaction, taxon: str):
         color=0x5865F2
     )
     embed.set_image(url=map_url)
-    embed.set_footer(text="Data: Kass et al. 2022, Wong et al. 2023 | AntsMappedAPI")
+    embed.set_footer(text="Data: Kass et al. 2022, Wong et al. 2023, GABI (Guénard et al. 2017) | AntsMappedAPI")
 
     await interaction.response.send_message(embed=embed)
 ```
@@ -177,7 +177,7 @@ module.exports = {
       .setTitle(`Distribution: ${taxon}`)
       .setImage(mapUrl)
       .setColor(0x5865F2)
-      .setFooter({ text: 'Data: Kass et al. 2022 | AntsMappedAPI' });
+      .setFooter({ text: 'Data: Kass et al. 2022, Wong et al. 2023, GABI (Guénard et al. 2017) | AntsMappedAPI' });
 
     await interaction.reply({ embeds: [embed] });
   },
@@ -236,22 +236,38 @@ AntsMappedAPI/
 
 All users, bots, and applications utilizing AntsMapped API are required to give proper credit to the primary scientific researchers who compiled the underlying biodiversity datasets:
 
-1. **Global Ant Distribution (GABI):**
-   Kass, J. M., Guénard, B., Dudley, K. L., Jenkins, C. N., Azuma, F., Fisher, B. L., Parr, C. L., Phang, D. E., Schultheiss, P., Shattuck, S. O., Suhr, E. L., & Economo, E. P. (2022). The global distribution of known and undiscovered ant biodiversity. *Science Advances*, 8(31), eabp9908. [https://doi.org/10.1126/sciadv.abp9908](https://doi.org/10.1126/sciadv.abp9908)
+1. **Global Ant Distribution (GABI occurrences):**
+   Kass, J. M., Guénard, B., Dudley, K. L., Jenkins, C. N., Azuma, F., Fisher, B. L., Parr, C. L., Gibb, H., Longino, J. T., Ward, P. S., Chao, A., Lubertazzi, D., Weiser, M., Jetz, W., Guralnick, R., Blatrix, R., Des Lauriers, J., Donoso, D. A., Georgiadis, C., … Economo, E. P. (2022). The global distribution of known and undiscovered ant biodiversity. *Science Advances*, 8(31), eabp9908. [https://doi.org/10.1126/sciadv.abp9908](https://doi.org/10.1126/sciadv.abp9908)
 2. **Alien Ant Species Dataset:**
-   Wong, M. K. L., Economo, E. P., & Guénard, B. (2023). The global spread and drivers of alien ant species. *Nature Communications*, 14, 8398. [https://doi.org/10.1038/s41467-023-43861-9](https://doi.org/10.1038/s41467-023-43861-9)
-3. **Equal Earth Projection:**
+   Wong, M. K. L., Economo, E. P., & Guénard, B. (2023). The global spread and invasion capacities of alien ants. *Current Biology*, 33(3), 566–571.e3. [https://doi.org/10.1016/j.cub.2022.12.020](https://doi.org/10.1016/j.cub.2022.12.020)
+3. **GABI Database and Region Polygons:**
+   Guénard, B., Weiser, M. D., Gómez, K., Narula, N., & Economo, E. P. (2017). The Global Ant Biodiversity Informatics (GABI) database: Synthesizing data on the geographic distribution of ant species (Hymenoptera: Formicidae). *Myrmecological News*, 24, 83–89. [https://doi.org/10.25849/myrmecol.news_024:083](https://doi.org/10.25849/myrmecol.news_024:083)
+4. **Equal Earth Projection:**
    Šavrič, B., Patterson, T., & Jenny, B. (2018). The Equal Earth map projection. *International Journal of Geographical Information Science*, 33(3), 454–465. [https://doi.org/10.1080/13658816.2018.1504949](https://doi.org/10.1080/13658816.2018.1504949)
 
 ### Mandatory Discord Footer Attribution:
 
 ```text
-Data: Kass et al. 2022, Wong et al. 2023 | AntsMappedAPI
+Data: Kass et al. 2022, Wong et al. 2023, GABI (Guénard et al. 2017) | AntsMappedAPI
 ```
+
+---
+
+## Data Sources and Terms
+
+The distribution data and region polygons are not covered by the MIT License. They are derived from the following published datasets, each used with full credit to its authors:
+
+| Used for | Dataset | Terms |
+| :-- | :-- | :-- |
+| Occurrences of species and subspecies per region | Kass et al. (2022) data, Dryad, [doi:10.5061/dryad.wstqjq2pp](https://doi.org/10.5061/dryad.wstqjq2pp) | CC0 1.0 |
+| Introduced, indoor and border-interception statuses | Wong et al. (2023) data, Figshare, [doi:10.6084/m9.figshare.21666191](https://doi.org/10.6084/m9.figshare.21666191) | No licence stated in the repository record; reused with attribution |
+| Region polygons (bentity2), simplified | GABI Data Release 1.0 (January 2020), [antmaps.org](https://antmaps.org/about.html) | No licence stated; the release asks users to cite Guénard et al. (2017) |
+
+The GABI data compile many original sources (papers, museum databases, private collections). Where you use the data for research, please also cite the original sources where possible; they can be browsed on [antmaps.org](https://antmaps.org).
 
 ---
 
 ## License
 
 * **Source Code:** [MIT License](LICENSE)
-* **Biodiversity Data:** Compiled from GABI under scientific fair-use attribution.
+* **Data:** see [Data Sources and Terms](#data-sources-and-terms) above.

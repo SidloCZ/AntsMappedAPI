@@ -574,7 +574,7 @@ async def antmap(interaction: discord.Interaction, taxon: str = "${name}"):
         color=0x5865F2
     )
     embed.set_image(url=map_url)
-    embed.set_footer(text="Data: Kass et al. 2022, Wong et al. 2023 | AntsMappedAPI")
+    embed.set_footer(text="Data: Kass et al. 2022, Wong et al. 2023, GABI (Guénard et al. 2017) | AntsMappedAPI")
     
     await interaction.response.send_message(embed=embed)
 `
@@ -593,7 +593,7 @@ async def antmap(interaction: discord.Interaction, taxon: str = "${name}"):
         color=0x5865F2
     )
     embed.set_image(url=map_url)
-    embed.set_footer(text="Data: Kass et al. 2022, Wong et al. 2023 | AntsMappedAPI")
+    embed.set_footer(text="Data: Kass et al. 2022, Wong et al. 2023, GABI (Guénard et al. 2017) | AntsMappedAPI")
     
     await interaction.response.send_message(embed=embed)
 `;
@@ -616,7 +616,7 @@ async def antmap(inter: disnake.ApplicationCommandInteraction, taxon: str = "${n
         color=disnake.Color.blurple()
     )
     embed.set_image(url=map_url)
-    embed.set_footer(text="Data: Kass et al. 2022 | AntsMappedAPI")
+    embed.set_footer(text="Data: Kass et al. 2022, Wong et al. 2023, GABI (Guénard et al. 2017) | AntsMappedAPI")
     
     await inter.response.send_message(embed=embed)
 `
@@ -634,7 +634,7 @@ async def antmap(inter: disnake.ApplicationCommandInteraction, taxon: str = "${n
         color=disnake.Color.blurple()
     )
     embed.set_image(url=map_url)
-    embed.set_footer(text="Data: Kass et al. 2022 | AntsMappedAPI")
+    embed.set_footer(text="Data: Kass et al. 2022, Wong et al. 2023, GABI (Guénard et al. 2017) | AntsMappedAPI")
     
     await inter.response.send_message(embed=embed)
 `;
@@ -694,7 +694,7 @@ module.exports = {
       .setTitle(\`${isCs ? "Rozšíření: " : "Distribution: "}\${taxon}\`)
       .setImage(mapUrl)
       .setColor(0x5865F2)
-      .setFooter({ text: 'Data: Kass et al. 2022, Wong et al. 2023 | AntsMappedAPI' });
+      .setFooter({ text: 'Data: Kass et al. 2022, Wong et al. 2023, GABI (Guénard et al. 2017) | AntsMappedAPI' });
 
     await interaction.reply({ embeds: [embed] });
   },
@@ -821,7 +821,8 @@ curl -s "${baseHost}/api/v1/distribution/${safeName}" | jq .
         regions_count: 81,
         citations: [
           "Kass et al. (2022) Science Advances, doi: 10.1126/sciadv.abp9908",
-          "Wong et al. (2023) Nature Communications, doi: 10.1016/j.cub.2022.12.020"
+          "Wong et al. (2023) Current Biology, doi: 10.1016/j.cub.2022.12.020",
+          "Guénard et al. (2017) Myrmecological News, doi: 10.25849/myrmecol.news_024:083"
         ],
         regions: [
           { bentity: "CZE", name: "Czech Republic", status: "Native", status_cs: "Původní", status_code: 1 },
@@ -915,7 +916,7 @@ curl -s "${baseHost}/api/v1/distribution/${safeName}" | jq .
       const citePayload = {
         service: "AntsMappedAPI",
         version: "1.1",
-        license: "MIT",
+        license: "MIT (source code only; see data_sources)",
         required_citations: [
           {
             key: "kass2022",
@@ -923,15 +924,23 @@ curl -s "${baseHost}/api/v1/distribution/${safeName}" | jq .
             year: 2022,
             title: "The global distribution of known and undiscovered ant biodiversity",
             journal: "Science Advances",
-            doi: "https://www.science.org/doi/10.1126/sciadv.abp9908"
+            doi: "https://doi.org/10.1126/sciadv.abp9908"
           },
           {
             key: "wong2023",
             authors: "Wong et al.",
             year: 2023,
-            title: "The global spread and drivers of alien ant species",
-            journal: "Nature Communications",
+            title: "The global spread and invasion capacities of alien ants",
+            journal: "Current Biology",
             doi: "https://doi.org/10.1016/j.cub.2022.12.020"
+          },
+          {
+            key: "guenard2017",
+            authors: "Guénard et al.",
+            year: 2017,
+            title: "The Global Ant Biodiversity Informatics (GABI) database: Synthesizing data on the geographic distribution of ant species (Hymenoptera: Formicidae)",
+            journal: "Myrmecological News",
+            doi: "https://doi.org/10.25849/myrmecol.news_024:083"
           },
           {
             key: "savric2018",
@@ -942,7 +951,12 @@ curl -s "${baseHost}/api/v1/distribution/${safeName}" | jq .
             doi: "https://doi.org/10.1080/13658816.2018.1504949"
           }
         ],
-        discord_embed_footer: "Data: Kass et al. 2022, Wong et al. 2023 | AntsMappedAPI"
+        data_sources: [
+          { name: "Kass et al. (2022) data, Dryad", doi: "10.5061/dryad.wstqjq2pp", license: "CC0 1.0" },
+          { name: "Wong et al. (2023) data, Figshare", doi: "10.6084/m9.figshare.21666191", license: "Not stated in the repository record; reused with attribution" },
+          { name: "GABI Data Release 1.0, antmaps.org", url: "https://antmaps.org/about.html", license: "Not stated; cite Guénard et al. (2017)" }
+        ],
+        discord_embed_footer: "Data: Kass et al. 2022, Wong et al. 2023, GABI (Guénard et al. 2017) | AntsMappedAPI"
       };
 
       const jsonStr = JSON.stringify(citePayload, null, 2);
@@ -968,18 +982,21 @@ curl -s "${baseHost}/api/v1/distribution/${safeName}" | jq .
 
       if (type === "apa-kass") {
         textToCopy =
-          "Kass, J. M., Guénard, B., Dudley, K. L., Jenkins, C. N., Azuma, F., Fisher, B. L., Parr, C. L., Phang, D. E., Schultheiss, P., Shattuck, S. O., Suhr, E. L., & Economo, E. P. (2022). The global distribution of known and undiscovered ant biodiversity. Science Advances, 8(31), eabp9908. https://www.science.org/doi/10.1126/sciadv.abp9908";
+          "Kass, J. M., Guénard, B., Dudley, K. L., Jenkins, C. N., Azuma, F., Fisher, B. L., Parr, C. L., Gibb, H., Longino, J. T., Ward, P. S., Chao, A., Lubertazzi, D., Weiser, M., Jetz, W., Guralnick, R., Blatrix, R., Des Lauriers, J., Donoso, D. A., Georgiadis, C., … Economo, E. P. (2022). The global distribution of known and undiscovered ant biodiversity. Science Advances, 8(31), eabp9908. https://doi.org/10.1126/sciadv.abp9908";
       } else if (type === "apa-wong") {
         textToCopy =
-          "Wong, M. K. L., Economo, E. P., & Guénard, B. (2023). The global spread and drivers of alien ant species. Nature Communications, 14, 8398. https://doi.org/10.1016/j.cub.2022.12.020";
+          "Wong, M. K. L., Economo, E. P., & Guénard, B. (2023). The global spread and invasion capacities of alien ants. Current Biology, 33(3), 566–571.e3. https://doi.org/10.1016/j.cub.2022.12.020";
+      } else if (type === "apa-guenard") {
+        textToCopy =
+          "Guénard, B., Weiser, M. D., Gómez, K., Narula, N., & Economo, E. P. (2017). The Global Ant Biodiversity Informatics (GABI) database: Synthesizing data on the geographic distribution of ant species (Hymenoptera: Formicidae). Myrmecological News, 24, 83–89. https://doi.org/10.25849/myrmecol.news_024:083";
       } else if (type === "apa-savric") {
         textToCopy =
           "Šavrič, B., Patterson, T., & Jenny, B. (2018). The Equal Earth map projection. International Journal of Geographical Information Science, 33(3), 454–465. https://doi.org/10.1080/13658816.2018.1504949";
       } else if (type === "discord-footer") {
-        textToCopy = "Data: Kass et al. 2022, Wong et al. 2023 | AntsMappedAPI";
+        textToCopy = "Data: Kass et al. 2022, Wong et al. 2023, GABI (Guénard et al. 2017) | AntsMappedAPI";
       } else if (type === "bibtex-kass") {
         textToCopy = `@article{kass2022global,
-  author = {Kass, Jamie M. and Gu{\\'e}nard, Benoit and Dudley, K. L. and Jenkins, Clinton N. and Azuma, F. and Fisher, Brian L. and Parr, Catherine L. and Phang, D. E. and Schultheiss, P. and Shattuck, Steven O. and Suhr, E. L. and Economo, Evan P.},
+  author = {Kass, Jamie M. and Gu{\\'e}nard, Benoit and Dudley, Kenneth L. and Jenkins, Clinton N. and Azuma, Fumika and Fisher, Brian L. and Parr, Catherine L. and Gibb, Heloise and Longino, John T. and Ward, Philip S. and Chao, Anne and Lubertazzi, David and Weiser, Michael and Jetz, Walter and Guralnick, Robert and Blatrix, Ruma{\\"\\i}s and Des Lauriers, James and Donoso, David A. and Georgiadis, Christos and Gomez, Kiko and Hawkes, Peter G. and Johnson, Robert A. and Lattke, John E. and MacGown, Joe A. and Mackay, William and Robson, Simon and Sanders, Nathan J. and Dunn, Robert R. and Economo, Evan P.},
   title = {The global distribution of known and undiscovered ant biodiversity},
   journal = {Science Advances},
   volume = {8},
