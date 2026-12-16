@@ -1,6 +1,6 @@
 # AntsMappedAPI: Deployment & Repository Privacy Strategy Plan
 
-This document details the roadmap for packaging and deploying AntsMappedAPI to Hugging Face Spaces, along with strategic decision frameworks regarding open-source exposure, proprietary asset protection, and Git history sanitization.
+This document details the roadmap for packaging and deploying AntsMappedAPI (now on Google Cloud Run), along with strategic decision frameworks regarding open-source exposure, proprietary asset protection, and Git history sanitization.
 
 ---
 
@@ -48,9 +48,9 @@ Because `data/ant_distribution.db`, `build_full_database.py`, and `services/` ar
 
 ---
 
-## 2. Technical Deployment Roadmap (Hugging Face Spaces)
+## 2. Technical Deployment Roadmap (Google Cloud Run)
 
-Regardless of whether the repository is public, private, or hybrid, the API server needs to be packaged and deployed to Hugging Face Spaces:
+Regardless of whether the repository is public, private, or hybrid, the API server needs to be packaged and deployed to a container host (originally planned: Hugging Face Spaces; now: Google Cloud Run):
 
 ### Phase 1: Repository Hygiene & Staging Baseline
 
@@ -101,34 +101,24 @@ Regardless of whether the repository is public, private, or hybrid, the API serv
 
 ---
 
-### Phase 4: Hugging Face Space Setup & Deployment
+### Phase 4: Google Cloud Run Deployment
 
-Resolve before pushing:
-- **Space README front matter:** Docker Spaces read `sdk: docker` and `app_port: 7860` from YAML front matter at the top of the Space's `README.md`. Decide whether to add it to the GitHub README or push a separate README to the Space.
-- **Large files:** check the current Hugging Face limit for files stored without Git LFS / Xet; `ant_distribution.db` is 13.3 MB.
+Hugging Face was tried first (16 Dec 2026): creating a Docker Space was refused with "402 Payment Required"; Docker Spaces on free cpu-basic now need a PRO subscription. Switched to Google Cloud Run.
 
-- [ ] **4.1 Create Space on Hugging Face:**
-  - Name: `SidloCZ/antsmappedapi` (matches `sidlocz-antsmappedapi.hf.space`).
-  - Space SDK: `Docker` (Blank template).
-- [ ] **4.2 Git Remote or Automated Sync:**
-  - Add Hugging Face git remote:
-    ```bash
-    git remote add space https://huggingface.co/spaces/SidloCZ/antsmappedapi
-    ```
-  - Verify database file size: `data/ant_distribution.db` is 12.7 MB and `bentities_geometry.json` is 1.15 MB (well under HF 100 MB regular git limit).
-  - Push branch to Space remote.
-- [ ] **4.3 Build & Startup Monitoring:**
-  - Check build logs on Hugging Face Spaces interface to confirm package installations and container start.
+- [x] **4.1 Project and billing:** project `antsmappedapi`, billing account linked, Cloud Run, Cloud Build, Artifact Registry and Billing Budgets APIs enabled.
+- [x] **4.2 Cost guards:** budget "AntsMappedAPI monthly" 25 CZK with e-mail alerts at 50 %, 90 %, 100 % and forecast 100 % (alerts only, no hard cap); `--max-instances 2`; Artifact Registry cleanup keeps the two newest images.
+- [x] **4.3 Build permission:** new projects build with the default compute service account, which lacked access; granted it `roles/run.builder` (Google's documented fix).
+- [x] **4.4 Deploy:** `gcloud run deploy antsmappedapi --source . --region us-central1 --allow-unauthenticated --max-instances 2 --memory 1Gi --cpu 1 --set-env-vars WEB_CONCURRENCY=1`. `.gcloudignore` limits the upload. Region `us-central1` because the 1 GiB/month free egress only applies in North America.
+- [x] **4.5 Renderer thread safety:** before deploying, `renderer.py` was moved from `pyplot` to `matplotlib.figure.Figure`; with `pyplot`, maps drawn at the same time overwrote each other.
 
 ---
 
 ### Phase 5: Live Integration & Verification
 
-- [ ] **5.1 Test Live HF URL:**
-  - Execute live requests against `https://sidlocz-antsmappedapi.hf.space/health` and `/map/Formica_picea.png`.
+- [x] **5.1 Test Live URL:** `https://antsmappedapi-214830694571.us-central1.run.app`: health, species/genus maps (crop, light, cs, Mercator), distribution, search, citations, 404 and 10 parallel maps all correct (16 Dec 2026).
 - [ ] **5.2 Verify GitHub Pages Web Portal:**
   - Open [docs/index.html](docs/index.html).
-  - Switch API server mode in the explorer UI from "Demo (Pre-rendered)" to "Live API (Hugging Face)".
+  - Switch API server mode in the explorer UI from "Demo (Pre-rendered)" to "Live API (Google Cloud Run)".
   - Search for non-cached species (e.g. *Tapinoma erraticum*) and verify that live PNG rendering loads dynamically.
 - [ ] **5.3 Update Documentation:**
   - Update [README.md](README.md) status badge indicating the live server is operational.

@@ -84,5 +84,5 @@ Interaktivní dokumentace Swagger UI je okamžitě dostupná na: `http://localho
 
 ## 5. Bezplatné nasazení
 
-* **Hugging Face Spaces (Doporučeno):** Trvalý běh zdarma, 16&nbsp;GB RAM, 2&nbsp;vCPU, veřejná HTTPS adresa, žádné usínání (Discord embedy nikdy nevyprší na timeout).
-* **Render.com:** Bezplatný Web Service.
+* **Google Cloud Run (používáno):** veřejné API běží na `https://antsmappedapi-214830694571.us-central1.run.app` (region `us-central1`). Při nečinnosti se uspí, takže první požadavek po pauze trvá několik sekund. Bezplatná měsíční kvóta pokrývá běžný provoz; nad ni se účtuje hlavně odchozí přenos dat. Postup nasazení je v&nbsp;hlavním `README.md`.
+* **Hugging Face Spaces:** Docker Spaces na bezplatném hardwaru nově vyžadují předplatné PRO.

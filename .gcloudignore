@@ -1,0 +1,17 @@
+# Files uploaded by "gcloud run deploy --source": only what the Dockerfile needs.
+# (Docker then applies .dockerignore as well.)
+*
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!app.py
+!data/
+data/*
+!data/ant_distribution.db
+!data/bentities_geometry.json
+!services/
+!services/**
+**/__pycache__/
+!option_2b_image_api/
+option_2b_image_api/*
+!option_2b_image_api/api_server.py

@@ -68,7 +68,7 @@ The API will be available at `http://localhost:8000`. Test it in your browser:
 
 ### 3. Run with Docker
 
-The same image is used for Hugging Face Spaces (port 7860, two workers by default):
+The same image runs on Google Cloud Run (port 7860 locally, two workers by default):
 
 ```bash
 docker build -t antsmappedapi .
@@ -76,6 +76,16 @@ docker run -p 7860:7860 antsmappedapi
 ```
 
 Without Docker, `python app.py` starts the same server on port 7860 (or the port in the `PORT` environment variable).
+
+### 4. Deploy to Google Cloud Run
+
+The public API runs on Google Cloud Run at `https://antsmappedapi-214830694571.us-central1.run.app` (region `us-central1`, scales to zero when idle, so the first request after a pause takes a few seconds). After installing the Google Cloud CLI and signing in, redeploy from the repository root:
+
+```bash
+gcloud run deploy antsmappedapi --source . --region us-central1 --allow-unauthenticated --max-instances 2 --memory 1Gi --cpu 1 --set-env-vars WEB_CONCURRENCY=1
+```
+
+`.gcloudignore` limits the upload to the files the container needs. Cloud Build builds the `Dockerfile`; the image is stored in Artifact Registry (`cloud-run-source-deploy`, cleanup keeps the two newest images).
 
 ---
 
@@ -99,7 +109,7 @@ GET /map/{species_name}.png
 **Example:**
 
 ```text
-https://sidlocz-antsmappedapi.hf.space/map/Lasius_niger.png?proj=equal_earth&theme=dark&lang=en
+https://antsmappedapi-214830694571.us-central1.run.app/map/Lasius_niger.png?proj=equal_earth&theme=dark&lang=en
 ```
 
 ### 2. Genus Aggregate Map (PNG)
@@ -113,7 +123,7 @@ Aggregates all known records for every species within the specified genus. Accep
 **Example:**
 
 ```text
-https://sidlocz-antsmappedapi.hf.space/map/genus/Camponotus.png?proj=equal_earth&theme=dark
+https://antsmappedapi-214830694571.us-central1.run.app/map/genus/Camponotus.png?proj=equal_earth&theme=dark
 ```
 
 ### 3. Distribution JSON
@@ -169,7 +179,7 @@ from discord import app_commands
 @app_commands.describe(taxon="Scientific name of ant species or genus")
 async def antmap(interaction: discord.Interaction, taxon: str):
     clean_taxon = taxon.replace(" ", "_")
-    map_url = f"https://sidlocz-antsmappedapi.hf.space/map/{clean_taxon}.png?proj=equal_earth&theme=dark&lang=en"
+    map_url = f"https://antsmappedapi-214830694571.us-central1.run.app/map/{clean_taxon}.png?proj=equal_earth&theme=dark&lang=en"
 
     embed = discord.Embed(
         title=f"Distribution: {taxon}",
@@ -198,7 +208,7 @@ module.exports = {
   async execute(interaction) {
     const taxon = interaction.options.getString('taxon');
     const safeTaxon = taxon.replace(/ /g, '_');
-    const mapUrl = `https://sidlocz-antsmappedapi.hf.space/map/${safeTaxon}.png?proj=equal_earth&theme=dark&lang=en`;
+    const mapUrl = `https://antsmappedapi-214830694571.us-central1.run.app/map/${safeTaxon}.png?proj=equal_earth&theme=dark&lang=en`;
 
     const embed = new EmbedBuilder()
       .setTitle(`Distribution: ${taxon}`)
@@ -255,7 +265,7 @@ AntsMappedAPI/
 ├── tools/
 │   └── prepare_docs_assets.py         # Build pipeline for docs assets and demo maps
 ├── app.py                             # Hosting entry point (uvicorn app:app)
-├── Dockerfile                         # Container for Hugging Face Spaces / any Docker host
+├── Dockerfile                         # Container for Google Cloud Run / any Docker host
 ├── requirements.txt                   # Python dependencies
 ├── LICENSE                            # MIT (source code only)
 ├── AGENTS.md                          # Mandatory project rules and development standards

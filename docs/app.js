@@ -34,8 +34,8 @@ document.addEventListener("DOMContentLoaded", () => {
       theme: "dark",
       lang: localStorage.getItem("antsmapped_lang") || "en",
     },
-    apiServer: "demo", // 'demo', 'hf', 'local'
-    customApiUrl: "https://sidlocz-antsmappedapi.hf.space",
+    apiServer: "demo", // 'demo', 'cloud', 'local'
+    customApiUrl: "https://antsmappedapi-214830694571.us-central1.run.app",
     localApiUrl: "http://localhost:8000",
     activeCodeTab: "discord-py",
     currentLang: localStorage.getItem("antsmapped_lang") || "en",
@@ -869,7 +869,7 @@ curl -s "${baseHost}/api/v1/distribution/${safeName}" | jq .
               name: sp.n,
               rank: sp.r === "sp" ? "species" : "subspecies",
               regions_count: sp.c,
-              map_url: `https://sidlocz-antsmappedapi.hf.space/map/${sp.n.replace(/ /g, "_")}.png?proj=equal_earth&theme=dark&lang=en`
+              map_url: `https://antsmappedapi-214830694571.us-central1.run.app/map/${sp.n.replace(/ /g, "_")}.png?proj=equal_earth&theme=dark&lang=en`
             });
             if (sampleHits.length >= limit) break;
           }
@@ -878,8 +878,8 @@ curl -s "${baseHost}/api/v1/distribution/${safeName}" | jq .
 
       if (!sampleHits.length) {
         sampleHits.push(
-          { name: "Lasius niger", rank: "species", regions_count: 81, map_url: "https://sidlocz-antsmappedapi.hf.space/map/Lasius_niger.png" },
-          { name: "Lasius flavus", rank: "species", regions_count: 76, map_url: "https://sidlocz-antsmappedapi.hf.space/map/Lasius_flavus.png" }
+          { name: "Lasius niger", rank: "species", regions_count: 81, map_url: "https://antsmappedapi-214830694571.us-central1.run.app/map/Lasius_niger.png" },
+          { name: "Lasius flavus", rank: "species", regions_count: 76, map_url: "https://antsmappedapi-214830694571.us-central1.run.app/map/Lasius_flavus.png" }
         );
       }
 
@@ -1073,7 +1073,7 @@ curl -s "${baseHost}/api/v1/distribution/${safeName}" | jq .
     const sSelect = document.getElementById("server-target-select");
     if (sSelect && sSelect.options.length >= 3) {
       sSelect.options[0].text = isCs ? "Předgenerované mapy (GitHub Pages)" : "GitHub Pages Pre-rendered";
-      sSelect.options[1].text = isCs ? "Cloudové API (Hugging Face)" : "Hugging Face Cloud API";
+      sSelect.options[1].text = isCs ? "Živé API (Google Cloud Run)" : "Live API (Google Cloud Run)";
       sSelect.options[2].text = isCs ? "Lokální server (port 8000)" : "Localhost (port 8000)";
     }
 

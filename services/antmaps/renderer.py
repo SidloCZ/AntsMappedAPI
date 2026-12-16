@@ -20,9 +20,9 @@ import math
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+# Objektové API (Figure) místo pyplot: pyplot sdílí globální stav a při souběžných
+# požadavcích ve vláknech FastAPI by se obrázky navzájem přepisovaly.
+from matplotlib.figure import Figure
 from matplotlib.patches import Polygon, Patch
 from matplotlib.collections import PatchCollection
 
@@ -307,7 +307,8 @@ def render_ant_map(
         else:
             figsize = (12, 6)
 
-    fig, ax = plt.subplots(figsize=figsize, facecolor=theme_data["canvas_bg"])
+    fig = Figure(figsize=figsize, facecolor=theme_data["canvas_bg"])
+    ax = fig.subplots()
     ax.set_facecolor(theme_data["canvas_bg"])
 
     # Nastavení souřadnicových limitů (celý svět, případně výřez na oblast výskytu)
@@ -409,10 +410,10 @@ def render_ant_map(
     )
     legend.get_frame().set_alpha(0.90)
 
-    plt.subplots_adjust(left=0, right=1, top=1, bottom=0)
+    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
 
     buffer = io.BytesIO()
-    plt.savefig(
+    fig.savefig(
         buffer,
         format="png",
         dpi=dpi,
@@ -421,6 +422,5 @@ def render_ant_map(
         bbox_inches="tight",
         pad_inches=0.03,
     )
-    plt.close(fig)
     buffer.seek(0)
     return buffer

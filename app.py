@@ -1,5 +1,5 @@
 """
-Entry point for hosting (Hugging Face Spaces, Docker or a plain server).
+Entry point for hosting (Google Cloud Run, Docker or a plain server).
 
 Run with:  uvicorn app:app --host 0.0.0.0 --port 7860
        or: python app.py   (port from the PORT environment variable, default 7860)
