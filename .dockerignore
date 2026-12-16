@@ -1,0 +1,13 @@
+# Keep the build context small: raw datasets alone are ~1.9 GB.
+AntMaps/
+Work/
+docs/
+logo/
+tools/
+option_2a_github_pages/
+.git/
+.env
+.env.*
+**/__pycache__/
+*.py[cod]
+*.md

@@ -54,7 +54,7 @@ Regardless of whether the repository is public, private, or hybrid, the API serv
 
 ### Phase 1: Repository Hygiene & Staging Baseline
 
-- [ ] **1.1 License & Metadata:**
+- [x] **1.1 License & Metadata:** (done 16 Dec 2026: MIT for code only, data terms in README)
   - Add standard MIT [LICENSE](LICENSE) in project root (if remaining open source).
 - [ ] **1.2 Clean Unstaged Changes:**
   - Review `.gitignore` (confirm ignoring `Work/` and runtime caches).
@@ -65,18 +65,18 @@ Regardless of whether the repository is public, private, or hybrid, the API serv
 
 ### Phase 2: Packaging the API Server for Hugging Face
 
-- [ ] **2.1 Dependency Specification (`requirements.txt`):**
+- [x] **2.1 Dependency Specification (`requirements.txt`):**
   - Pin minimal core dependencies:
     ```text
     fastapi>=0.115.0
     uvicorn[standard]>=0.30.0
     matplotlib>=3.9.0
     ```
-- [ ] **2.2 Unified Entry Point (`app.py`):**
+- [x] **2.2 Unified Entry Point (`app.py`):**
   - Create a root [app.py](app.py) that imports the FastAPI application instance from `option_2b_image_api.api_server`.
   - Resolve paths to `data/ant_distribution.db` and `data/bentities_geometry.json` relative to project root regardless of execution directory.
   - Read port dynamically from environment (`PORT` env var with default `7860`).
-- [ ] **2.3 Hugging Face Space Configuration (Docker):**
+- [x] **2.3 Hugging Face Space Configuration (Docker):** (Dockerfile and .dockerignore added; local Docker build not yet tested because Docker Desktop failed to start)
   - Create a lightweight [Dockerfile](Dockerfile) using `python:3.12-slim`.
   - Setup standard non-root user `user` (UID 1000) as mandated by Hugging Face Docker spaces.
   - Set `MPLCONFIGDIR=/tmp/matplotlib` for writable Matplotlib font caching in read-only/non-root containers.
@@ -87,12 +87,12 @@ Regardless of whether the repository is public, private, or hybrid, the API serv
 
 ### Phase 3: Local Container & Endpoint Verification
 
-- [ ] **3.1 Local Execution Test:**
+- [x] **3.1 Local Execution Test:** (16 Dec 2026, `python app.py` from another folder)
   - Run the server locally on port `7860`:
     ```powershell
     python -m uvicorn app:app --port 7860
     ```
-- [ ] **3.2 Automated Endpoint Smoke Test:**
+- [x] **3.2 Automated Endpoint Smoke Test:** (health, species, genus, citations and a 404 all correct; first renders 1.1–1.3 s)
   - `GET http://localhost:7860/health`: Verify `{"status": "healthy", "database_available": true}`.
   - `GET http://localhost:7860/map/Lasius_niger.png?proj=equal_earth&theme=dark`: Verify valid PNG response headers and binary content.
   - `GET http://localhost:7860/map/genus/Formica.png`: Verify genus aggregation works without timeout.
@@ -102,6 +102,10 @@ Regardless of whether the repository is public, private, or hybrid, the API serv
 ---
 
 ### Phase 4: Hugging Face Space Setup & Deployment
+
+Resolve before pushing:
+- **Space README front matter:** Docker Spaces read `sdk: docker` and `app_port: 7860` from YAML front matter at the top of the Space's `README.md`. Decide whether to add it to the GitHub README or push a separate README to the Space.
+- **Large files:** check the current Hugging Face limit for files stored without Git LFS / Xet; `ant_distribution.db` is 13.3 MB.
 
 - [ ] **4.1 Create Space on Hugging Face:**
   - Name: `SidloCZ/antsmappedapi` (matches `sidlocz-antsmappedapi.hf.space`).

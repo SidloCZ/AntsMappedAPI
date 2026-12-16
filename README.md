@@ -47,12 +47,12 @@
 ### 1. Requirements
 
 * Python 3.12 or newer
-* Dependencies: `fastapi`, `uvicorn`, `matplotlib`
+* Dependencies: `fastapi`, `uvicorn`, `matplotlib` (listed in `requirements.txt`)
 
 ```bash
 git clone https://github.com/SidloCZ/AntsMappedAPI.git
 cd AntsMappedAPI
-pip install fastapi uvicorn matplotlib
+pip install -r requirements.txt
 ```
 
 ### 2. Run API Server Locally
@@ -65,6 +65,17 @@ The API will be available at `http://localhost:8000`. Test it in your browser:
 
 * PNG map: `http://localhost:8000/map/Lasius_niger.png`
 * Interactive OpenAPI Swagger: `http://localhost:8000/docs`
+
+### 3. Run with Docker
+
+The same image is used for Hugging Face Spaces (port 7860, two workers by default):
+
+```bash
+docker build -t antsmappedapi .
+docker run -p 7860:7860 antsmappedapi
+```
+
+Without Docker, `python app.py` starts the same server on port 7860 (or the port in the `PORT` environment variable).
 
 ---
 
@@ -225,6 +236,10 @@ AntsMappedAPI/
 │   └── api_server.py
 ├── tools/
 │   └── prepare_docs_assets.py         # Build pipeline for docs assets and demo maps
+├── app.py                             # Hosting entry point (uvicorn app:app)
+├── Dockerfile                         # Container for Hugging Face Spaces / any Docker host
+├── requirements.txt                   # Python dependencies
+├── LICENSE                            # MIT (source code only)
 ├── AGENTS.md                          # Mandatory project rules and development standards
 ├── DOKUMENTACE_DATABAZE_A_PUBLIKACE.md # Comprehensive database documentation (in Czech)
 └── README.md
