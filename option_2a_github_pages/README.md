@@ -1,31 +1,43 @@
-# Možnost 2A: Veřejné statické API na GitHubu (GitHub Pages & jsDelivr CDN)
+# Možnost 2A: Statické JSON API na GitHub Pages
 
-Tato složka slouží k vytvoření statického API pro komunitu bez nutnosti platit a spravovat jakýkoliv server.
+Statická kopie distribučních dat, kterou servíruje GitHub Pages z&nbsp;tohoto repozitáře. Nepotřebuje žádný server.
 
-## Jak to funguje
+## Generování
 
-1. Spusťte `python export_static_api.py`.
-2. Do složky `dist_api/api/v1/` se vygenerují strukturované JSON soubory pro jednotlivé druhy.
-3. Obsah složky `dist_api/` (nebo celý samostatný repozitář) nahrajte na GitHub do nové repository, např. `ant-distribution-api`.
+```bash
+python option_2a_github_pages/export_static_api.py
+```
 
-## Jak k datům přistupovat z jakéhokoliv bota
+Skript načte `data/ant_distribution.db` a&nbsp;přepíše složku `docs/api/v1/` (kompaktní JSON, stabilní pořadí):
 
-Díky bezplatné síti **jsDelivr CDN** (nebo GitHub Pages) má každý soubor v repozitáři své přímé, bleskově rychlé globální URL:
+| Soubor | Obsah |
+| :-- | :-- |
+| `species/Lasius_niger.json` | Distribuce druhu nebo poddruhu, stejný formát jako `GET /api/v1/distribution/{species_name}` |
+| `genus/Formica.json` | Agregovaná distribuce rodu (stejná priorita statusů jako mapa rodu) |
+| `index.json` | Všechny taxony a&nbsp;rody s&nbsp;počtem regionů |
+| `bentities.json` | Názvy všech 546 regionů GABI |
+| `citations.json` | Stejné citace jako `GET /api/v1/citations` |
+
+Po každém přestavění databáze export spusťte znovu a&nbsp;změny commitněte.
+
+## Adresy
 
 ```text
-https://cdn.jsdelivr.net/gh/<VaseUzivatelskeJmeno>/<NazevRepo>@main/api/v1/species/Lasius_niger.json
+https://sidlocz.github.io/AntsMappedAPI/api/v1/species/Lasius_niger.json
+https://sidlocz.github.io/AntsMappedAPI/api/v1/genus/Formica.json
 ```
 
 Příklad odpovědi:
+
 ```json
 {
-  "species": "Lasius niger",
-  "regions": {
-    "Czech Republic": "native",
-    "Slovakia": "native",
-    "Alabama": "established.outdoors"
-  }
+  "species": "Formica picea formosae",
+  "rank": "subspecies",
+  "total_regions": 1,
+  "regions": {"Taiwan": "native"},
+  "citation_required": true,
+  "sources": ["Kass et al. (2022) ...", "Wong et al. (2023) ...", "Guénard et al. (2017) ..."]
 }
 ```
 
-Tento endpoint neklade žádné rate-limity a nepoužívá žádný Cloudflare bot challenge.
+Při použití dat je nutné citovat zdroje uvedené v&nbsp;`citations.json`.

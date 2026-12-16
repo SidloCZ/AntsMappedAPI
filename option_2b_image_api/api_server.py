@@ -12,6 +12,7 @@ Podporované parametry pro mapy:
   ?proj=equal_earth | plate_carree | mercator  (výchozí: equal_earth)
   ?theme=dark | light                         (výchozí: dark)
   ?lang=en | cs                               (výchozí: en)
+  ?crop=true | false                          (výchozí: false, ořez na oblast výskytu)
 """
 
 import sqlite3
@@ -32,6 +33,7 @@ try:
         get_species_distribution,
         render_ant_map,
     )
+    from services.antmaps.citations import CITATIONS, SOURCES
 except ImportError as e:
     print(f"Chyba importu: {e}. Ujistěte se, že máte nainstalován fastapi a uvicorn.")
     sys.exit(1)
@@ -65,6 +67,7 @@ def _cached_render_species_png(
     proj: str,
     theme: str,
     lang: str,
+    crop: bool = False,
 ) -> Optional[bytes]:
     dist = get_species_distribution(species_name)
     if not dist:
@@ -75,6 +78,7 @@ def _cached_render_species_png(
         projection=proj,
         theme=theme,
         lang=lang,
+        crop=crop,
     )
     return buf.getvalue()
 
@@ -85,6 +89,7 @@ def _cached_render_genus_png(
     proj: str,
     theme: str,
     lang: str,
+    crop: bool = False,
 ) -> Optional[bytes]:
     dist = get_genus_distribution(genus_name)
     if not dist:
@@ -95,6 +100,7 @@ def _cached_render_genus_png(
         projection=proj,
         theme=theme,
         lang=lang,
+        crop=crop,
     )
     return buf.getvalue()
 
@@ -107,8 +113,8 @@ def root():
         "status": "online",
         "documentation": "/docs",
         "endpoints": {
-            "species_map_png": "/map/{species_name}.png?proj=equal_earth&theme=dark&lang=en",
-            "genus_map_png": "/map/genus/{genus_name}.png?proj=equal_earth&theme=dark&lang=en",
+            "species_map_png": "/map/{species_name}.png?proj=equal_earth&theme=dark&lang=en&crop=false",
+            "genus_map_png": "/map/genus/{genus_name}.png?proj=equal_earth&theme=dark&lang=en&crop=false",
             "json_distribution": "/api/v1/distribution/{species_name}",
             "search": "/api/v1/search?q={query}&limit=20",
             "citations": "/api/v1/citations",
@@ -123,6 +129,7 @@ def get_map_png(
     proj: str = Query("equal_earth", description="Projection: 'equal_earth' (default), 'plate_carree', 'mercator'"),
     theme: str = Query("dark", description="Theme: 'dark' (Discord default) or 'light'"),
     lang: str = Query("en", description="Legend language: 'en' (default) or 'cs'"),
+    crop: bool = Query(False, description="Crop the map to the occurrence area plus a margin (default: whole world)"),
 ):
     clean_name = species_name.replace("_", " ").replace(".", " ").strip()
     # Normalizace pro správné kapitalizace
@@ -132,7 +139,7 @@ def get_map_png(
     elif len(parts) >= 2:
         clean_name = f"{parts[0].capitalize()} {parts[1].lower()}"
 
-    png_bytes = _cached_render_species_png(clean_name, proj.lower(), theme.lower(), lang.lower())
+    png_bytes = _cached_render_species_png(clean_name, proj.lower(), theme.lower(), lang.lower(), crop)
     if png_bytes is None:
         raise HTTPException(status_code=404, detail=f"Taxon '{species_name}' was not found in the database.")
 
@@ -151,9 +158,10 @@ def get_genus_map(
     proj: str = Query("equal_earth", description="Projection: 'equal_earth' (default), 'plate_carree', 'mercator'"),
     theme: str = Query("dark", description="Theme: 'dark' (Discord default) or 'light'"),
     lang: str = Query("en", description="Legend language: 'en' (default) or 'cs'"),
+    crop: bool = Query(False, description="Crop the map to the occurrence area plus a margin (default: whole world)"),
 ):
     clean_genus = genus_name.strip().split()[0].capitalize()
-    png_bytes = _cached_render_genus_png(clean_genus, proj.lower(), theme.lower(), lang.lower())
+    png_bytes = _cached_render_genus_png(clean_genus, proj.lower(), theme.lower(), lang.lower(), crop)
     if png_bytes is None:
         raise HTTPException(status_code=404, detail=f"Genus '{genus_name}' was not found in the database.")
 
@@ -185,11 +193,7 @@ def get_distribution_json(species_name: str):
         "total_regions": len(dist),
         "regions": dist,
         "citation_required": True,
-        "sources": [
-            "Kass et al. (2022) Science Advances",
-            "Wong et al. (2023) Alien Ant Species",
-            "GABI Database",
-        ],
+        "sources": SOURCES,
     }
 
 
@@ -219,76 +223,7 @@ def search_species(
 @app.get("/api/v1/citations")
 def get_citations():
     """Vrací oficiální citace požadované při použití API."""
-    return {
-        "licensing": "Source code: MIT. Data and maps are derived from the datasets in data_sources and require citing the papers below.",
-        "citations": [
-            {
-                "key": "kass2022",
-                "used_for": "Species and subspecies occurrences per region (GABI)",
-                "authors": "Kass, J. M., Guénard, B., Dudley, K. L., Jenkins, C. N., Azuma, F., Fisher, B. L., Parr, C. L., Gibb, H., Longino, J. T., Ward, P. S., Chao, A., Lubertazzi, D., Weiser, M., Jetz, W., Guralnick, R., Blatrix, R., Des Lauriers, J., Donoso, D. A., Georgiadis, C., … Economo, E. P.",
-                "year": 2022,
-                "title": "The global distribution of known and undiscovered ant biodiversity",
-                "journal": "Science Advances",
-                "volume": "8",
-                "issue": "31",
-                "pages": "eabp9908",
-                "doi": "10.1126/sciadv.abp9908",
-            },
-            {
-                "key": "wong2023",
-                "used_for": "Introduced, indoor and border-interception statuses",
-                "authors": "Wong, M. K. L., Economo, E. P., & Guénard, B.",
-                "year": 2023,
-                "title": "The global spread and invasion capacities of alien ants",
-                "journal": "Current Biology",
-                "volume": "33",
-                "issue": "3",
-                "pages": "566–571.e3",
-                "doi": "10.1016/j.cub.2022.12.020",
-            },
-            {
-                "key": "guenard2017",
-                "used_for": "GABI database and bentity2 region polygons",
-                "authors": "Guénard, B., Weiser, M. D., Gómez, K., Narula, N., & Economo, E. P.",
-                "year": 2017,
-                "title": "The Global Ant Biodiversity Informatics (GABI) database: Synthesizing data on the geographic distribution of ant species (Hymenoptera: Formicidae)",
-                "journal": "Myrmecological News",
-                "volume": "24",
-                "pages": "83–89",
-                "doi": "10.25849/myrmecol.news_024:083",
-            },
-            {
-                "key": "savric2018",
-                "used_for": "Equal Earth map projection",
-                "authors": "Šavrič, B., Patterson, T., & Jenny, B.",
-                "year": 2018,
-                "title": "The Equal Earth map projection",
-                "journal": "International Journal of Geographical Information Science",
-                "volume": "33",
-                "issue": "3",
-                "pages": "454–465",
-                "doi": "10.1080/13658816.2018.1504949",
-            },
-        ],
-        "data_sources": [
-            {
-                "name": "Kass et al. (2022) data, Dryad",
-                "doi": "10.5061/dryad.wstqjq2pp",
-                "license": "CC0 1.0",
-            },
-            {
-                "name": "Wong et al. (2023) data: Data supporting: The global spread and invasion capacities of alien ants, Figshare",
-                "doi": "10.6084/m9.figshare.21666191",
-                "license": "Not stated in the repository record; reused with attribution",
-            },
-            {
-                "name": "GABI Data Release 1.0 (January 2020), antmaps.org",
-                "url": "https://antmaps.org/about.html",
-                "license": "Not stated; the release asks users to cite Guénard et al. (2017)",
-            },
-        ],
-        "suggested_discord_footer": "Data: Kass et al. 2022, Wong et al. 2023, GABI (Guénard et al. 2017) | AntsMappedAPI",
-    }
+    return CITATIONS
 
 
 @app.get("/health")

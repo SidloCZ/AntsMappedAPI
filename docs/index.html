@@ -337,6 +337,12 @@
                   <td><code>en</code></td>
                   <td data-i18n-en="Legend language: en (English) or cs (Czech)." data-i18n-cs="Jazyk legendy: en (angličtina) nebo cs (čeština).">Legend language: <code>en</code> (English) or <code>cs</code> (Czech).</td>
                 </tr>
+                <tr>
+                  <td><strong>crop</strong> <span class="badge-opt" data-i18n-en="optional" data-i18n-cs="volitelné">optional</span></td>
+                  <td>query bool</td>
+                  <td><code>false</code></td>
+                  <td data-i18n-en="Crop the map to the occurrence area plus a margin (default: whole world)." data-i18n-cs="Ořízne mapu na oblast výskytu s&nbsp;okrajem (výchozí: celý svět).">Crop the map to the occurrence area plus a margin (default: whole world).</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -474,6 +480,12 @@
                   <td>query string</td>
                   <td><code>en</code></td>
                   <td data-i18n-en="Legend language: en (English) or cs (Czech)." data-i18n-cs="Jazyk legendy: en (angličtina) nebo cs (čeština).">Legend language: <code>en</code> (English) or <code>cs</code> (Czech).</td>
+                </tr>
+                <tr>
+                  <td><strong>crop</strong> <span class="badge-opt" data-i18n-en="optional" data-i18n-cs="volitelné">optional</span></td>
+                  <td>query bool</td>
+                  <td><code>false</code></td>
+                  <td data-i18n-en="Crop the map to the occurrence area plus a margin (default: whole world)." data-i18n-cs="Ořízne mapu na oblast výskytu s&nbsp;okrajem (výchozí: celý svět).">Crop the map to the occurrence area plus a margin (default: whole world).</td>
                 </tr>
               </tbody>
             </table>
@@ -706,8 +718,8 @@
             <span class="http-method method-get">GET</span>
             <span class="endpoint-path">/api/v1/citations</span>
           </div>
-          <p class="endpoint-desc" data-i18n-en="Returns required scientific citations and licensing metadata for Kass et al. (2022) and Wong et al. (2023)." data-i18n-cs="Vrací povinné vědecké citace a licenční metadata pro studie Kass et al. (2022) a Wong et al. (2023).">
-            Returns required scientific citations and licensing metadata for Kass et al. (2022) and Wong et al. (2023).
+          <p class="endpoint-desc" data-i18n-en="Returns the required scientific citations (Kass et al. 2022, Wong et al. 2023, Guénard et al. 2017, Šavrič et al. 2018) and the terms of each data source." data-i18n-cs="Vrací povinné vědecké citace (Kass et&nbsp;al. 2022, Wong et&nbsp;al. 2023, Guénard et&nbsp;al. 2017, Šavrič et&nbsp;al. 2018) a&nbsp;podmínky jednotlivých zdrojů dat.">
+            Returns the required scientific citations (Kass et al. 2022, Wong et al. 2023, Guénard et al. 2017, Šavrič et al. 2018) and the terms of each data source.
           </p>
 
           <!-- Interactive Try It Out Console -->
@@ -744,6 +756,17 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Endpoint 6: Static JSON (GitHub Pages) -->
+        <div class="endpoint-card">
+          <div class="endpoint-header">
+            <span class="http-method method-get">GET</span>
+            <span class="endpoint-path">/AntsMappedAPI/api/v1/species/{species_name}.json</span>
+          </div>
+          <p class="endpoint-desc" data-i18n-html-en="Static copy of all distribution data, served by GitHub Pages with no server: <code>species/{name}.json</code>, <code>genus/{Genus}.json</code>, <code>index.json</code>, <code>bentities.json</code> and <code>citations.json</code> under <code>https://sidlocz.github.io/AntsMappedAPI/api/v1/</code>. Species files have the same JSON shape as the distribution endpoint." data-i18n-html-cs="Statická kopie všech distribučních dat na GitHub Pages, bez serveru: <code>species/{name}.json</code>, <code>genus/{Genus}.json</code>, <code>index.json</code>, <code>bentities.json</code> a&nbsp;<code>citations.json</code> pod adresou <code>https://sidlocz.github.io/AntsMappedAPI/api/v1/</code>. Soubory druhů mají stejný formát JSON jako endpoint distribuce.">
+            Static copy of all distribution data, served by GitHub Pages with no server: <code>species/{name}.json</code>, <code>genus/{Genus}.json</code>, <code>index.json</code>, <code>bentities.json</code> and <code>citations.json</code> under <code>https://sidlocz.github.io/AntsMappedAPI/api/v1/</code>. Species files have the same JSON shape as the distribution endpoint.
+          </p>
         </div>
       </div>
     </div>

@@ -1,73 +1,112 @@
 """
-Možnost 2A: Generátor statického Flat-File JSON API pro GitHub Pages / jsDelivr CDN.
+Option 2A: static flat-file JSON API, served by GitHub Pages from docs/.
 
-Tento skript vezme data ze SQLite databáze (nebo testovacího JSON)
-a vytvoří adresářovou strukturu:
-  dist_api/
-    api/v1/
-      bentities.json
-      species/
-        Lasius_niger.json
-        Linepithema_humile.json
-        ...
+Writes the following tree (compact JSON, deterministic order) from data/ant_distribution.db:
 
-Po nahrání složky do GitHub repozitáře lze data volat přes:
-https://cdn.jsdelivr.net/gh/<USER>/<REPO>@main/api/v1/species/Lasius_niger.json
+  docs/api/v1/
+    index.json                    all taxa and genera with rank and region counts
+    bentities.json                names of all 546 GABI regions (bentity2)
+    citations.json                same payload as GET /api/v1/citations
+    species/Lasius_niger.json     species or subspecies distribution (same shape as GET /api/v1/distribution/...)
+    genus/Formica.json            genus distribution aggregated over all its taxa
+
+After pushing, files are available at:
+  https://sidlocz.github.io/AntsMappedAPI/api/v1/species/Lasius_niger.json
+
+Run from anywhere:  python option_2a_github_pages/export_static_api.py
 """
 
 import json
+import shutil
 import sqlite3
+import sys
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
-DATA_DIR = BASE_DIR / "data"
-DB_PATH = DATA_DIR / "ant_distribution.db"
-TEST_JSON = DATA_DIR / "test_species_distribution.json"
-BENTITIES_PATH = DATA_DIR / "bentities_geometry.json"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT_DIR))
 
-DIST_DIR = BASE_DIR / "tools" / "antmaps_tools" / "option_2a_github_pages" / "dist_api" / "api" / "v1"
-SPECIES_DIR = DIST_DIR / "species"
+from services.antmaps.citations import CITATIONS, SOURCES  # noqa: E402
+from services.antmaps.database import get_genus_distribution  # noqa: E402
+
+DB_PATH = ROOT_DIR / "data" / "ant_distribution.db"
+BENTITIES_PATH = ROOT_DIR / "data" / "bentities_geometry.json"
+OUT_DIR = ROOT_DIR / "docs" / "api" / "v1"
 
 
-def export_api():
-    print("Zahajuji export statického JSON API...")
-    SPECIES_DIR.mkdir(parents=True, exist_ok=True)
+def _write(path: Path, payload) -> None:
+    path.write_text(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=False),
+        encoding="utf-8",
+    )
 
-    # 1. Export seznamu bentities
+
+def export_api() -> None:
+    if not DB_PATH.exists():
+        raise SystemExit(f"Database not found: {DB_PATH}")
+
+    # Start from an empty output folder so removed taxa do not linger.
+    if OUT_DIR.exists():
+        shutil.rmtree(OUT_DIR)
+    (OUT_DIR / "species").mkdir(parents=True)
+    (OUT_DIR / "genus").mkdir(parents=True)
+
+    with sqlite3.connect(DB_PATH) as conn:
+        rows = conn.execute(
+            "SELECT species, rank, bentity, status FROM species_distribution ORDER BY species, bentity"
+        ).fetchall()
+
+    taxa: dict[str, dict] = {}
+    for name, rank, bentity, status in rows:
+        entry = taxa.setdefault(name, {"rank": rank, "regions": {}})
+        entry["regions"][bentity] = status
+
+    # 1. Species and subspecies
+    for name, entry in taxa.items():
+        _write(
+            OUT_DIR / "species" / f"{name.replace(' ', '_')}.json",
+            {
+                "species": name,
+                "rank": entry["rank"],
+                "total_regions": len(entry["regions"]),
+                "regions": entry["regions"],
+                "citation_required": True,
+                "sources": SOURCES,
+            },
+        )
+
+    # 2. Genera (same status priority as GET /map/genus/...)
+    genera = sorted({name.split()[0] for name in taxa})
+    genus_counts = {}
+    for genus in genera:
+        dist = get_genus_distribution(genus) or {}
+        regions = dict(sorted(dist.items()))
+        genus_counts[genus] = len(regions)
+        _write(
+            OUT_DIR / "genus" / f"{genus}.json",
+            {
+                "genus": genus,
+                "rank": "genus",
+                "total_regions": len(regions),
+                "regions": regions,
+                "citation_required": True,
+                "sources": SOURCES,
+            },
+        )
+
+    # 3. Index, regions and citations
+    _write(
+        OUT_DIR / "index.json",
+        {
+            "taxa": [{"name": n, "rank": e["rank"], "regions": len(e["regions"])} for n, e in taxa.items()],
+            "genera": [{"name": g, "regions": genus_counts[g]} for g in genera],
+        },
+    )
     if BENTITIES_PATH.exists():
-        with open(BENTITIES_PATH, "r", encoding="utf-8") as f:
-            bents_geo = json.load(f)
-        bents_list = sorted(list(bents_geo.keys()))
-        with open(DIST_DIR / "bentities.json", "w", encoding="utf-8") as f:
-            json.dump(bents_list, f, indent=2, ensure_ascii=False)
-        print(f"Uložen seznam {len(bents_list)} bentities do bentities.json")
+        bentities = sorted(json.loads(BENTITIES_PATH.read_text(encoding="utf-8")).keys())
+        _write(OUT_DIR / "bentities.json", bentities)
+    _write(OUT_DIR / "citations.json", CITATIONS)
 
-    # 2. Export jednotlivých druhů
-    count = 0
-    if DB_PATH.exists():
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute("SELECT DISTINCT species FROM species_distribution")
-        species_list = [r[0] for r in cursor.fetchall()]
-
-        for sp in species_list:
-            cursor.execute("SELECT bentity, status FROM species_distribution WHERE species = ?", (sp,))
-            dist = {r[0]: r[1] for r in cursor.fetchall()}
-            file_name = sp.replace(" ", "_") + ".json"
-            with open(SPECIES_DIR / file_name, "w", encoding="utf-8") as f:
-                json.dump({"species": sp, "regions": dist}, f, indent=2, ensure_ascii=False)
-            count += 1
-        conn.close()
-    elif TEST_JSON.exists():
-        with open(TEST_JSON, "r", encoding="utf-8") as f:
-            test_data = json.load(f)
-        for sp, dist in test_data.items():
-            file_name = sp.replace(" ", "_") + ".json"
-            with open(SPECIES_DIR / file_name, "w", encoding="utf-8") as f:
-                json.dump({"species": sp, "regions": dist}, f, indent=2, ensure_ascii=False)
-            count += 1
-
-    print(f"Hotovo! Vygenerováno {count} JSON souborů v {SPECIES_DIR}")
+    print(f"Exported {len(taxa)} taxa and {len(genera)} genera to {OUT_DIR}")
 
 
 if __name__ == "__main__":

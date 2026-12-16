@@ -78,7 +78,7 @@ FormiBotV2/
     ├── DOKUMENTACE_DATABAZE_A_PUBLIKACE.md # Tento dokument
     ├── build_full_database.py         # Sestavení kompletní SQLite databáze z CSV
     ├── option_2a_github_pages/        # Podklady pro Možnost 2A (Statické JSON API)
-    │   ├── export_static_api.py       # Generátor stromu JSON souborů pro GitHub Pages
+    │   ├── export_static_api.py       # Generátor statického JSON API do docs/api/v1/
     │   └── README.md                  # Návod na zprovoznění CDN
     └── option_2b_image_api/           # Podklady pro Možnost 2B (FastAPI mikroserver)
         ├── api_server.py              # Samostatný HTTP server pro servírování PNG
@@ -107,14 +107,14 @@ Mapy využívají optimalizovanou paletu s vysokým kontrastem přizpůsobenou t
 
 Pro zpřístupnění dat ostatním vývojářům botů a myrmekologům jsou připraveny dva publikační modely:
 
-### Plán A: Statické Flat-File JSON API (GitHub Pages + jsDelivr CDN)
-* **Princip:** Spuštěním `export_static_api.py` se vygeneruje složka `dist_api/api/v1/species/*.json`.
-* **Nasazení:** Složka se nahraje do nového otevřeného GitHub repozitáře (např. `ant-distribution-api`).
-* **Přístup pro ostatní vývojáře:** Boti po celém světě mohou volat:
+### Plán A: Statické JSON API (GitHub Pages) – zavedeno
+* **Princip:** Spuštěním `python option_2a_github_pages/export_static_api.py` se přepíše složka `docs/api/v1/` (druhy a&nbsp;poddruhy, rody, `index.json`, `bentities.json`, `citations.json`).
+* **Nasazení:** Složka je součástí `docs/`, takže ji po pushi servíruje GitHub Pages tohoto repozitáře.
+* **Přístup pro ostatní vývojáře:**
   ```text
-  https://cdn.jsdelivr.net/gh/<uzivatel>/ant-distribution-api@main/api/v1/species/Lasius_niger.json
+  https://sidlocz.github.io/AntsMappedAPI/api/v1/species/Lasius_niger.json
   ```
-* **Výhody:** Nulové provozní náklady, nulová správa serveru, globální CDN s latencí pod 20&nbsp;ms, žádné rate-limity a žádná blokace botů.
+* **Výhody:** Nulové provozní náklady a&nbsp;žádný server ke správě.
 
 ### Plán B: Veřejná mikroslužba generující obrázky (Image API)
 * **Princip:** Samostatný FastAPI server `api_server.py`.
