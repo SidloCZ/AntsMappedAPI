@@ -96,7 +96,7 @@ Mapy využívají optimalizovanou paletu s vysokým kontrastem přizpůsobenou t
 * **Zavlečený – budovy a skleníky:** `#ff9800` (sytá teplá oranžová)
 * **Vyžaduje ověření:** `#ffee55` (zářivá citrónová žlutá – eliminuje splývání s oranžovou)
 * **Chybné:** `#ba68c8` (světle fialová / levandulová – eliminuje splývání hnědé s tmavě šedým podkladem pevniny)
-* **Pevnina bez záznamu:** `#36393f` (tmavě šedá)
+* **Pevnina bez záznamu:** `#4a4e57` (tmavě šedá)
 * **Vnitřní oceán Equal Earth:** `#25272b` (tmavě modrošedá)
 * **Vnější plátno:** `#1e1f22` (Discord pozadí)
 * **Označení projekce:** Vpravo nahoře text `Equal Earth projection` (bílá, 70 % průhlednost)

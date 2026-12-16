@@ -42,7 +42,7 @@ THEMES = {
     "dark": {
         "canvas_bg": "#1e1f22",
         "ocean": "#25272b",
-        "unrecorded": "#36393f",
+        "unrecorded": "#4a4e57",
         "border": "#202225",
         "outline": "#4f545c",
         "text": "#ffffff",
@@ -64,7 +64,7 @@ THEMES = {
     "light": {
         "canvas_bg": "#ffffff",
         "ocean": "#dcecf7",
-        "unrecorded": "#e2e6ea",
+        "unrecorded": "#cdd2d8",
         "border": "#bcc2c8",
         "outline": "#8a929a",
         "text": "#1a1d20",
@@ -215,6 +215,53 @@ def _get_outline_coords(projection_name: str) -> List[Tuple[float, float]]:
     return pts
 
 
+def _crop_limits(
+    polygons_data: List[Tuple[str, List[Tuple[float, float]]]],
+    distribution: Dict[str, str],
+    world: Tuple[float, float, float, float],
+) -> Tuple[float, float, float, float]:
+    """
+    Vrátí výřez (x0, x1, y0, y1) kolem regionů s výskytem, rozšířený o okraj.
+    Výřez zachovává poměr stran celé mapy a nepřesahuje její hranice.
+    Pokud taxon nemá žádný vykreslitelný region, vrátí celou mapu.
+    """
+    wx0, wx1, wy0, wy1 = world
+
+    def _area(coords: List[Tuple[float, float]]) -> float:
+        return abs(sum(
+            coords[i][0] * coords[i - 1][1] - coords[i - 1][0] * coords[i][1]
+            for i in range(len(coords))
+        )) / 2
+
+    occurrence = [(coords, _area(coords)) for name, coords in polygons_data if name in distribution]
+    if not occurrence:
+        return world
+
+    # Drobné odlehlé části (pod 1 % plochy výskytu, např. Chathamovy ostrovy za 180. poledníkem)
+    # výřez neroztahují, jinak by se kvůli nim oříznutí zrušilo.
+    total_area = sum(area for _, area in occurrence)
+    main_parts = [coords for coords, area in occurrence if area >= 0.01 * total_area] or [c for c, _ in occurrence]
+    xs = [pt[0] for coords in main_parts for pt in coords]
+    ys = [pt[1] for coords in main_parts for pt in coords]
+
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    # Okraj 15 % větší strany, minimálně cca 6° (0,1 rad)
+    pad = max(0.15 * max(x1 - x0, y1 - y0), 0.1)
+    x0, x1, y0, y1 = x0 - pad, x1 + pad, y0 - pad, y1 + pad
+
+    # Doplnění na poměr stran celé mapy s minimální šířkou cca 40° (0,7 rad)
+    aspect = (wx1 - wx0) / (wy1 - wy0)
+    width = max(x1 - x0, (y1 - y0) * aspect, 0.7)
+    height = width / aspect
+    if width >= wx1 - wx0 or height >= wy1 - wy0:
+        return world
+
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    cx = min(max(cx, wx0 + width / 2), wx1 - width / 2)
+    cy = min(max(cy, wy0 + height / 2), wy1 - height / 2)
+    return cx - width / 2, cx + width / 2, cy - height / 2, cy + height / 2
+
+
 # ==========================================
 # HLAVNÍ RENDEROVACÍ FUNKCE
 # ==========================================
@@ -224,7 +271,8 @@ def render_ant_map(
     projection: str = "equal_earth",
     theme: str = "dark",
     lang: str = "en",
-    figsize: Tuple[int, int] = (12, 6),
+    crop: bool = False,
+    figsize: Optional[Tuple[float, float]] = None,
     dpi: int = 140,
 ) -> io.BytesIO:
     """
@@ -236,7 +284,8 @@ def render_ant_map(
       projection: 'equal_earth' (výchozí), 'plate_carree' (válcová), 'mercator'
       theme: 'dark' (výchozí pro Discord), 'light' (světlý)
       lang: 'en' (výchozí angličtina), 'cs' (čeština)
-      figsize: Rozměr plátna v palcích
+      crop: True = výřez na oblast výskytu s okrajem, False = celý svět
+      figsize: Rozměr plátna v palcích (výchozí šířka 12 palců, výška podle poměru stran projekce)
       dpi: Rozlišení výstupního PNG
     """
     proj_key = projection.lower().strip()
@@ -250,29 +299,32 @@ def render_ant_map(
 
     polygons_data = _get_projected_geometry(proj_key)
 
+    if figsize is None:
+        # Equal Earth a Plate Carrée mají poměr stran 2:1, Mercator (ořez na ±84°) je téměř čtvercový
+        if proj_key == "mercator":
+            max_y = math.log(math.tan(math.pi / 4.0 + math.radians(84.0) / 2.0))
+            figsize = (12, 12 * (2 * max_y + 0.1) / (2 * math.pi + 0.1))
+        else:
+            figsize = (12, 6)
+
     fig, ax = plt.subplots(figsize=figsize, facecolor=theme_data["canvas_bg"])
     ax.set_facecolor(theme_data["canvas_bg"])
 
-    # Nastavení souřadnicových limitů
+    # Nastavení souřadnicových limitů (celý svět, případně výřez na oblast výskytu)
+    pi = math.pi
     if proj_key == "plate_carree":
-        pi = math.pi
-        ax.set_xlim(-pi - 0.05, pi + 0.05)
-        ax.set_ylim(-pi / 2 - 0.05, pi / 2 + 0.05)
-        text_x_proj, text_y_proj = pi - 0.1, pi / 2 - 0.15
-        text_x_title, text_y_title = -pi + 0.1, -pi / 2 + 0.15
+        world = (-pi - 0.05, pi + 0.05, -pi / 2 - 0.05, pi / 2 + 0.05)
     elif proj_key == "mercator":
-        pi = math.pi
         max_y = math.log(math.tan(math.pi / 4.0 + math.radians(84.0) / 2.0))
-        ax.set_xlim(-pi - 0.05, pi + 0.05)
-        ax.set_ylim(-max_y - 0.05, max_y + 0.05)
-        text_x_proj, text_y_proj = pi - 0.1, max_y - 0.2
-        text_x_title, text_y_title = -pi + 0.1, -max_y + 0.2
+        world = (-pi - 0.05, pi + 0.05, -max_y - 0.05, max_y + 0.05)
     else:  # equal_earth
-        ax.set_xlim(-2.78, 2.78)
-        ax.set_ylim(-1.38, 1.38)
-        text_x_proj, text_y_proj = 2.65, 1.25
-        text_x_title, text_y_title = -2.65, -1.25
+        world = (-2.78, 2.78, -1.38, 1.38)
 
+    x0, x1, y0, y1 = _crop_limits(polygons_data, distribution, world) if crop else world
+    ax.set_xlim(x0, x1)
+    ax.set_ylim(y0, y1)
+
+    ax.set_aspect("equal")
     ax.axis("off")
 
     # 1. Oceán a obrys mapy
@@ -311,9 +363,10 @@ def render_ant_map(
     # 3. Označení projekce vpravo nahoře
     proj_title = lang_data.get(proj_key, "Equal Earth projection")
     ax.text(
-        text_x_proj,
-        text_y_proj,
+        0.977,
+        0.953,
         proj_title,
+        transform=ax.transAxes,
         color=theme_data["text"],
         alpha=0.68,
         fontsize=8.5,
@@ -323,9 +376,10 @@ def render_ant_map(
 
     # 4. Vědecký název vlevo dole (kurzíva)
     ax.text(
-        text_x_title,
-        text_y_title,
+        0.023,
+        0.047,
         species_name,
+        transform=ax.transAxes,
         color=theme_data["text"],
         fontsize=14,
         fontstyle="italic",

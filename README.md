@@ -198,7 +198,7 @@ Maps use high-contrast color coding optimized for dark and light backgrounds:
 | **Established Indoors**              | `#ff9800` (warm orange)  | Introduced exotic species surviving only in heated greenhouses and buildings.     |
 | **Need Verification / Interception** | `#ffee55` (lemon yellow) | Border interception or unverified regional records.                               |
 | **Dubious / Erroneous**              | `#ba68c8` (lavender)     | Literature records considered erroneous or dubious by myrmecological authorities. |
-| **Unrecorded Land**                  | `#36393f` (dark gray)    | Biogeographical entities without recorded occurrences.                            |
+| **Unrecorded Land**                  | `#4a4e57` (dark gray)    | Biogeographical entities without recorded occurrences.                            |
 
 ---
 
