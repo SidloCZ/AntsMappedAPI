@@ -114,10 +114,6 @@ def generate_demo_maps():
         filename = f"{prefix}{safe_name}_{proj}_{theme}_{lang}.png"
         filepath = DEMO_MAPS_DIR / filename
         
-        if filepath.exists():
-            print(f"  Přeskakuji již existující: {filename}")
-            continue
-            
         print(f"  Vykresluji: {filename}...")
         if is_genus:
             dist = get_genus_distribution(name)
