@@ -465,76 +465,66 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Syntax Highlighter for Code Viewers
+  // Syntax highlighting in a single pass: one combined regex walks the code once,
+  // so text inside an inserted <span class="..."> is never matched again.
+  // A function declaration, so it is ready even when highlightCode runs during start-up.
+  function highlightRules() {
+    return {
+    python: [
+      ["tok-comment", /#.*$/],
+      ["tok-string", /"""[\s\S]*?"""|'''[\s\S]*?'''|[fFrRuUbB]?"(?:\\.|[^"\\\n])*"|[fFrRuUbB]?'(?:\\.|[^'\\\n])*'/],
+      ["tok-decorator", /@[a-zA-Z0-9_.]+/],
+      ["tok-keyword", /\b(?:import|from|def|async|await|return|if|else|elif|with|as|for|in|class|try|except|None|True|False)\b/],
+      ["tok-builtin", /\b(?:print|open|str|int|float|list|dict|len|super|bytes)\b/],
+      ["tok-function", /\b[a-zA-Z_][a-zA-Z0-9_]*(?=\s*\()/],
+      ["tok-number", /\b(?:0x[0-9a-fA-F]+|\d+)\b/],
+    ],
+    javascript: [
+      ["tok-comment", /\/\/.*$/],
+      ["tok-string", /`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/],
+      ["tok-keyword", /\b(?:const|let|var|function|return|async|await|if|else|import|from|export|module|new|try|catch|throw|options)\b/],
+      ["tok-builtin", /\b(?:console|Promise|URL|fetch|JSON|require)\b/],
+      ["tok-function", /\b[a-zA-Z_][a-zA-Z0-9_]*(?=\s*\()/],
+      ["tok-number", /\b(?:0x[0-9a-fA-F]+|\d+)\b/],
+    ],
+    shell: [
+      ["tok-comment", /#.*$/],
+      ["tok-string", /"(?:\\.|[^"\\])*"|'[^']*'/],
+      ["tok-keyword", /\b(?:curl|jq)\b/],
+      ["tok-builtin", /(?<=^|\s)--?[a-zA-Z0-9][a-zA-Z0-9-]*/],
+    ],
+    json: [
+      ["tok-key", /"(?:\\.|[^"\\])*"(?=\s*:)/],
+      ["tok-string", /"(?:\\.|[^"\\])*"/],
+      ["tok-number", /-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/],
+      ["tok-keyword", /\b(?:true|false|null)\b/],
+    ],
+    };
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
   function highlightCode(code, lang) {
-    // Escape HTML entities first
-    let escaped = code
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+    const rules = highlightRules()[lang];
+    if (!rules) return escapeHtml(code);
 
-    if (lang === "python") {
-      // 1. Comments
-      escaped = escaped.replace(/(#.*$)/gm, '<span class="tok-comment">$1</span>');
-      // 2. Decorators
-      escaped = escaped.replace(/(@[a-zA-Z0-9_\.]+)/g, '<span class="tok-decorator">$1</span>');
-      // 3. Triple strings
-      escaped = escaped.replace(/("""[\s\S]*?"""|'''[\s\S]*?''')/g, '<span class="tok-string">$1</span>');
-      // 4. Regular strings
-      escaped = escaped.replace(/(\b[fFrRuUbB]?"(?:\\.|[^"\\])*"|\b[fFrRuUbB]?'(?:\\.|[^'\\])*')/g, '<span class="tok-string">$1</span>');
-      // 5. Keywords
-      escaped = escaped.replace(
-        /\b(import|from|def|async|await|return|if|else|elif|with|as|for|in|class|try|except|None|True|False)\b/g,
-        '<span class="tok-keyword">$1</span>'
-      );
-      // 6. Builtin types and functions
-      escaped = escaped.replace(
-        /\b(print|open|str|int|float|list|dict|len|super|bytes)\b/g,
-        '<span class="tok-builtin">$1</span>'
-      );
-      // 7. Function calls
-      escaped = escaped.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\s*\()/g, '<span class="tok-function">$1</span>');
-      // 8. Numbers (hex & dec)
-      escaped = escaped.replace(/\b(0x[0-9a-fA-F]+|\d+)\b/g, '<span class="tok-number">$1</span>');
-    } else if (lang === "javascript") {
-      // 1. Single-line comments
-      escaped = escaped.replace(/(\/\/.*$)/gm, '<span class="tok-comment">$1</span>');
-      // 2. Template literals and strings
-      escaped = escaped.replace(/(`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, '<span class="tok-string">$1</span>');
-      // 3. Keywords
-      escaped = escaped.replace(
-        /\b(const|let|var|function|return|async|await|if|else|import|from|export|require|module|new|try|catch|throw|options)\b/g,
-        '<span class="tok-keyword">$1</span>'
-      );
-      // 4. Builtins
-      escaped = escaped.replace(
-        /\b(console|Promise|URL|fetch|JSON|require)\b/g,
-        '<span class="tok-builtin">$1</span>'
-      );
-      // 5. Function calls
-      escaped = escaped.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\s*\()/g, '<span class="tok-function">$1</span>');
-      // 6. Numbers
-      escaped = escaped.replace(/\b(0x[0-9a-fA-F]+|\d+)\b/g, '<span class="tok-number">$1</span>');
-    } else if (lang === "shell") {
-      // 1. Comments
-      escaped = escaped.replace(/(#.*$)/gm, '<span class="tok-comment">$1</span>');
-      // 2. Strings
-      escaped = escaped.replace(/("(?:\\.|[^"\\])*")/g, '<span class="tok-string">$1</span>');
-      // 3. Commands
-      escaped = escaped.replace(/\b(curl|jq)\b/g, '<span class="tok-keyword">$1</span>');
-      // 4. Flags
-      escaped = escaped.replace(/(-[a-zA-Z0-9]+)/g, '<span class="tok-builtin">$1</span>');
-    } else if (lang === "json") {
-      // JSON keys
-      escaped = escaped.replace(/"([^"]+)":/g, '"<span class="tok-key">$1</span>":');
-      // JSON string values
-      escaped = escaped.replace(/:\s*"([^"]*)"/g, ': "<span class="tok-string">$1</span>"');
-      // JSON numbers
-      escaped = escaped.replace(/:\s*(-?\d+(?:\.\d+)?)/g, ': <span class="tok-number">$1</span>');
-      // JSON booleans & null
-      escaped = escaped.replace(/:\s*(true|false|null)/g, ': <span class="tok-keyword">$1</span>');
+    const combined = new RegExp(rules.map(([, re]) => `(${re.source})`).join("|"), "gm");
+    let out = "";
+    let last = 0;
+    let match;
+    while ((match = combined.exec(code)) !== null) {
+      if (match[0] === "") {
+        combined.lastIndex++;
+        continue;
+      }
+      const group = match.findIndex((g, i) => i > 0 && g !== undefined);
+      out += escapeHtml(code.slice(last, match.index));
+      out += `<span class="${rules[group - 1][0]}">${escapeHtml(match[0])}</span>`;
+      last = match.index + match[0].length;
     }
-
-    return escaped;
+    return out + escapeHtml(code.slice(last));
   }
 
   // Code Snippet Generator

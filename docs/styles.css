@@ -244,6 +244,33 @@ body {
   border-color: var(--text-muted);
 }
 
+/* Narrow screens: drop the text links, keep the icon buttons */
+@media (max-width: 1000px) {
+  .nav-links {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .brand {
+    font-size: 1.05rem;
+    gap: 0.5rem;
+  }
+
+  .brand-badge,
+  .btn-gh span {
+    display: none;
+  }
+
+  .btn-gh {
+    padding: 0.5rem;
+  }
+
+  .nav-actions {
+    gap: 0.4rem;
+  }
+}
+
 /* Hero Section */
 .hero {
   padding: 4.5rem 0 3rem;
@@ -573,7 +600,7 @@ body {
 
 @media (max-width: 900px) {
   .explorer-stage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -744,7 +771,7 @@ body {
 /* API Endpoints Grid */
 .endpoints-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
@@ -787,9 +814,11 @@ body {
   font-weight: 600;
   font-size: 1.05rem;
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .endpoint-desc {
+  overflow-wrap: anywhere;
   color: var(--text-secondary);
   font-size: 0.925rem;
   margin-bottom: 1rem;
@@ -1045,6 +1074,7 @@ body {
 }
 
 .meta-chip {
+  overflow-wrap: anywhere;
   background: var(--bg-card);
   padding: 0.15rem 0.5rem;
   border-radius: 0.25rem;
