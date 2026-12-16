@@ -76,7 +76,7 @@ Regardless of whether the repository is public, private, or hybrid, the API serv
   - Create a root [app.py](app.py) that imports the FastAPI application instance from `option_2b_image_api.api_server`.
   - Resolve paths to `data/ant_distribution.db` and `data/bentities_geometry.json` relative to project root regardless of execution directory.
   - Read port dynamically from environment (`PORT` env var with default `7860`).
-- [x] **2.3 Hugging Face Space Configuration (Docker):** (Dockerfile and .dockerignore added; local Docker build not yet tested because Docker Desktop failed to start)
+- [x] **2.3 Hugging Face Space Configuration (Docker):** (Dockerfile and .dockerignore added; image built and tested locally on 16 Dec 2026: 485 MB, runs as UID 1000 with 2 workers, ~280 MB RAM after first maps, all endpoints correct)
   - Create a lightweight [Dockerfile](Dockerfile) using `python:3.12-slim`.
   - Setup standard non-root user `user` (UID 1000) as mandated by Hugging Face Docker spaces.
   - Set `MPLCONFIGDIR=/tmp/matplotlib` for writable Matplotlib font caching in read-only/non-root containers.
