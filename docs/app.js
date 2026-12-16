@@ -34,9 +34,8 @@ document.addEventListener("DOMContentLoaded", () => {
       theme: "dark",
       lang: localStorage.getItem("antsmapped_lang") || "en",
     },
-    apiServer: "demo", // 'demo', 'cloud', 'local'
+    apiServer: "cloud", // 'cloud' (live API), 'demo' (pre-rendered sample)
     customApiUrl: "https://antsmappedapi-214830694571.us-central1.run.app",
-    localApiUrl: "http://localhost:8000",
     activeCodeTab: "discord-py",
     currentLang: localStorage.getItem("antsmapped_lang") || "en",
     currentTheme: localStorage.getItem("antsmapped_theme") || "dark",
@@ -401,10 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const endpointPath = isGenus ? `/map/genus/${safeName}.png` : `/map/${safeName}.png`;
     const queryParams = `?proj=${proj}&theme=${theme}&lang=${lang}`;
 
-    let baseHost = state.customApiUrl;
-    if (state.apiServer === "local") {
-      baseHost = state.localApiUrl;
-    }
+    const baseHost = state.customApiUrl;
 
     const fullApiUrl = `${baseHost}${endpointPath}${queryParams}`;
     liveUrlCodeEl.textContent = fullApiUrl;
@@ -424,8 +420,8 @@ document.addEventListener("DOMContentLoaded", () => {
         // Taxon is in the database, but not in the static demo sample
         imageSrc = `demo_maps/Lasius_niger_${proj}_${theme}_${lang}.png`;
         noticeMessage = isCs
-          ? `Taxon ${name} je evidován v databázi (${regionsCount} regionů). Pro jeho dynamické vygenerování přepněte zdroj na Cloud API nebo lokální server.`
-          : `Taxon ${name} is in DB (${regionsCount} regions). Switch to Cloud API or Localhost for dynamic real-time rendering.`;
+          ? `Taxon ${name} je evidován v databázi (${regionsCount} regionů). Pro jeho vykreslení přepněte zdroj na živé API.`
+          : `Taxon ${name} is in DB (${regionsCount} regions). Switch to the live API to render it.`;
       }
     }
 
@@ -548,7 +544,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const safeName = name.replace(/ /g, "_");
     const endpointPath = isGenus ? `/map/genus/${safeName}.png` : `/map/${safeName}.png`;
     const queryParams = `?proj=${proj}&theme=${theme}&lang=${lang}`;
-    const baseHost = state.apiServer === "local" ? state.localApiUrl : state.customApiUrl;
+    const baseHost = state.customApiUrl;
     const fullUrl = `${baseHost}${endpointPath}${queryParams}`;
     const isCs = state.currentLang === "cs";
 
@@ -1071,10 +1067,9 @@ curl -s "${baseHost}/api/v1/distribution/${safeName}" | jq .
 
     // 6. Update select options
     const sSelect = document.getElementById("server-target-select");
-    if (sSelect && sSelect.options.length >= 3) {
-      sSelect.options[0].text = isCs ? "Předgenerované mapy (GitHub Pages)" : "GitHub Pages Pre-rendered";
-      sSelect.options[1].text = isCs ? "Živé API (Google Cloud Run)" : "Live API (Google Cloud Run)";
-      sSelect.options[2].text = isCs ? "Lokální server (port 8000)" : "Localhost (port 8000)";
+    if (sSelect && sSelect.options.length >= 2) {
+      sSelect.options[0].text = isCs ? "Živé API (Google Cloud Run)" : "Live API (Google Cloud Run)";
+      sSelect.options[1].text = isCs ? "Předgenerované mapy (GitHub Pages)" : "GitHub Pages Pre-rendered";
     }
 
     updatePreview();
