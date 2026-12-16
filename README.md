@@ -105,6 +105,7 @@ GET /map/{species_name}.png
 | `theme`        | query string | `dark`        | Theme:`dark` (Discord default), `light`.              |
 | `lang`         | query string | `en`          | Legend language:`en` (English), `cs` (Czech).         |
 | `crop`         | query bool   | `false`       | Crop to the occurrence area plus a margin.            |
+| `legend`       | query string | `lower_right` | Legend position:`lower_right`, `lower_left`, `upper_right`, `upper_left`, or `none` to hide it. |
 
 **Example:**
 
@@ -118,7 +119,7 @@ https://antsmappedapi-214830694571.us-central1.run.app/map/Lasius_niger.png?proj
 GET /map/genus/{genus_name}.png
 ```
 
-Aggregates all known records for every species within the specified genus. Accepts the same `proj`, `theme`, `lang` and `crop` parameters.
+Aggregates all known records for every species within the specified genus. Accepts the same `proj`, `theme`, `lang`, `crop` and `legend` parameters.
 
 **Example:**
 

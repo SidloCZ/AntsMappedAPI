@@ -13,13 +13,14 @@ Podporované parametry pro mapy:
   ?theme=dark | light                         (výchozí: dark)
   ?lang=en | cs                               (výchozí: en)
   ?crop=true | false                          (výchozí: false, ořez na oblast výskytu)
+  ?legend=lower_right | lower_left | upper_right | upper_left | none  (výchozí: lower_right)
 """
 
 import sqlite3
 import sys
 from functools import lru_cache
+from typing import Literal, Optional
 from pathlib import Path
-from typing import Optional
 
 # Přidání rootu projektu pro import rendereru a databáze
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -68,6 +69,7 @@ def _cached_render_species_png(
     theme: str,
     lang: str,
     crop: bool = False,
+    legend: str = "lower_right",
 ) -> Optional[bytes]:
     dist = get_species_distribution(species_name)
     if not dist:
@@ -79,6 +81,7 @@ def _cached_render_species_png(
         theme=theme,
         lang=lang,
         crop=crop,
+        legend=legend,
     )
     return buf.getvalue()
 
@@ -90,6 +93,7 @@ def _cached_render_genus_png(
     theme: str,
     lang: str,
     crop: bool = False,
+    legend: str = "lower_right",
 ) -> Optional[bytes]:
     dist = get_genus_distribution(genus_name)
     if not dist:
@@ -101,6 +105,7 @@ def _cached_render_genus_png(
         theme=theme,
         lang=lang,
         crop=crop,
+        legend=legend,
     )
     return buf.getvalue()
 
@@ -113,8 +118,8 @@ def root():
         "status": "online",
         "documentation": "/docs",
         "endpoints": {
-            "species_map_png": "/map/{species_name}.png?proj=equal_earth&theme=dark&lang=en&crop=false",
-            "genus_map_png": "/map/genus/{genus_name}.png?proj=equal_earth&theme=dark&lang=en&crop=false",
+            "species_map_png": "/map/{species_name}.png?proj=equal_earth&theme=dark&lang=en&crop=false&legend=lower_right",
+            "genus_map_png": "/map/genus/{genus_name}.png?proj=equal_earth&theme=dark&lang=en&crop=false&legend=lower_right",
             "json_distribution": "/api/v1/distribution/{species_name}",
             "search": "/api/v1/search?q={query}&limit=20",
             "citations": "/api/v1/citations",
@@ -130,6 +135,9 @@ def get_map_png(
     theme: str = Query("dark", description="Theme: 'dark' (Discord default) or 'light'"),
     lang: str = Query("en", description="Legend language: 'en' (default) or 'cs'"),
     crop: bool = Query(False, description="Crop the map to the occurrence area plus a margin (default: whole world)"),
+    legend: Literal["lower_right", "lower_left", "upper_right", "upper_left", "none"] = Query(
+        "lower_right", description="Legend position, or 'none' to hide it (default: lower_right)"
+    ),
 ):
     clean_name = species_name.replace("_", " ").replace(".", " ").strip()
     # Normalizace pro správné kapitalizace
@@ -139,7 +147,7 @@ def get_map_png(
     elif len(parts) >= 2:
         clean_name = f"{parts[0].capitalize()} {parts[1].lower()}"
 
-    png_bytes = _cached_render_species_png(clean_name, proj.lower(), theme.lower(), lang.lower(), crop)
+    png_bytes = _cached_render_species_png(clean_name, proj.lower(), theme.lower(), lang.lower(), crop, legend)
     if png_bytes is None:
         raise HTTPException(status_code=404, detail=f"Taxon '{species_name}' was not found in the database.")
 
@@ -159,9 +167,12 @@ def get_genus_map(
     theme: str = Query("dark", description="Theme: 'dark' (Discord default) or 'light'"),
     lang: str = Query("en", description="Legend language: 'en' (default) or 'cs'"),
     crop: bool = Query(False, description="Crop the map to the occurrence area plus a margin (default: whole world)"),
+    legend: Literal["lower_right", "lower_left", "upper_right", "upper_left", "none"] = Query(
+        "lower_right", description="Legend position, or 'none' to hide it (default: lower_right)"
+    ),
 ):
     clean_genus = genus_name.strip().split()[0].capitalize()
-    png_bytes = _cached_render_genus_png(clean_genus, proj.lower(), theme.lower(), lang.lower(), crop)
+    png_bytes = _cached_render_genus_png(clean_genus, proj.lower(), theme.lower(), lang.lower(), crop, legend)
     if png_bytes is None:
         raise HTTPException(status_code=404, detail=f"Genus '{genus_name}' was not found in the database.")
 

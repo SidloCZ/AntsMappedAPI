@@ -265,6 +265,9 @@ def _crop_limits(
 # ==========================================
 # HLAVNÍ RENDEROVACÍ FUNKCE
 # ==========================================
+LEGEND_POSITIONS = ("lower_right", "lower_left", "upper_right", "upper_left")
+
+
 def render_ant_map(
     species_name: str,
     distribution: Dict[str, str],
@@ -272,6 +275,7 @@ def render_ant_map(
     theme: str = "dark",
     lang: str = "en",
     crop: bool = False,
+    legend: str = "lower_right",
     figsize: Optional[Tuple[float, float]] = None,
     dpi: int = 140,
 ) -> io.BytesIO:
@@ -285,6 +289,7 @@ def render_ant_map(
       theme: 'dark' (výchozí pro Discord), 'light' (světlý)
       lang: 'en' (výchozí angličtina), 'cs' (čeština)
       crop: True = výřez na oblast výskytu s okrajem, False = celý svět
+      legend: Poloha legendy 'lower_right' (výchozí), 'lower_left', 'upper_right', 'upper_left', nebo 'none' (bez legendy)
       figsize: Rozměr plátna v palcích (výchozí šířka 12 palců, výška podle poměru stran projekce)
       dpi: Rozlišení výstupního PNG
     """
@@ -295,6 +300,11 @@ def render_ant_map(
         proj_key = "equal_earth"
 
     theme_data = THEMES.get(theme.lower().strip(), THEMES["dark"])
+    legend_pos = legend.lower().strip().replace("-", "_").replace(" ", "_")
+    if legend_pos in ("none", "off", "false", "hidden"):
+        legend_pos = None
+    elif legend_pos not in LEGEND_POSITIONS:
+        legend_pos = "lower_right"
     lang_data = TRANSLATIONS.get(lang.lower().strip(), TRANSLATIONS["en"])
 
     polygons_data = _get_projected_geometry(proj_key)
@@ -361,10 +371,11 @@ def render_ant_map(
     )
     ax.add_collection(collection)
 
-    # 3. Označení projekce vpravo nahoře
+    # 3. Označení projekce vpravo nahoře (vlevo nahoře, pokud tam je legenda)
     proj_title = lang_data.get(proj_key, "Equal Earth projection")
+    label_left = legend_pos == "upper_right"
     ax.text(
-        0.977,
+        0.023 if label_left else 0.977,
         0.953,
         proj_title,
         transform=ax.transAxes,
@@ -372,12 +383,13 @@ def render_ant_map(
         alpha=0.68,
         fontsize=8.5,
         va="top",
-        ha="right",
+        ha="left" if label_left else "right",
     )
 
-    # 4. Vědecký název vlevo dole (kurzíva)
+    # 4. Vědecký název vlevo dole (kurzíva; vpravo dole, pokud je vlevo dole legenda)
+    name_right = legend_pos == "lower_left"
     ax.text(
-        0.023,
+        0.977 if name_right else 0.023,
         0.047,
         species_name,
         transform=ax.transAxes,
@@ -386,11 +398,11 @@ def render_ant_map(
         fontstyle="italic",
         fontweight="bold",
         va="bottom",
-        ha="left",
+        ha="right" if name_right else "left",
     )
 
-    # 5. Legenda vpravo dole
-    legend_elements = [
+    # 5. Legenda (výchozí vpravo dole, lze přesunout nebo vypnout)
+    legend_elements = [] if legend_pos is None else [
         Patch(
             facecolor=status_palette[st_key],
             edgecolor=theme_data["border"],
@@ -399,16 +411,17 @@ def render_ant_map(
         for st_key, label_text in lang_data["status_labels"]
     ]
 
-    legend = ax.legend(
-        handles=legend_elements,
-        loc="lower right",
-        frameon=True,
-        facecolor=theme_data["legend_bg"],
-        edgecolor=theme_data["legend_border"],
-        fontsize=9,
-        labelcolor=theme_data["legend_text"],
-    )
-    legend.get_frame().set_alpha(0.90)
+    if legend_pos is not None:
+        legend_box = ax.legend(
+            handles=legend_elements,
+            loc=legend_pos.replace("_", " "),
+            frameon=True,
+            facecolor=theme_data["legend_bg"],
+            edgecolor=theme_data["legend_border"],
+            fontsize=9,
+            labelcolor=theme_data["legend_text"],
+        )
+        legend_box.get_frame().set_alpha(0.90)
 
     fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
 
