@@ -269,8 +269,7 @@ AntsMappedAPI/
 ├── option_2b_image_api/               # Standalone FastAPI microserver
 │   └── api_server.py
 ├── tools/
-│   ├── prepare_docs_assets.py         # Build pipeline for docs assets and demo maps
-│   └── make_promo_video.py            # Promo video (wide and square) and README GIF
+│   └── prepare_docs_assets.py         # Build pipeline for docs assets and demo maps
 ├── app.py                             # Hosting entry point (uvicorn app:app)
 ├── Dockerfile                         # Container for Google Cloud Run / any Docker host
 ├── requirements.txt                   # Python dependencies

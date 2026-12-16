@@ -33,3 +33,7 @@ ehthumbs.db
 scratch/
 Work/
 logo/
+
+# Promo video tools (kept local only)
+tools/make_promo_video.py
+tools/make_promo_music.py
